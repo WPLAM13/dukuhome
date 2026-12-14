@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Duku House — Switch Plan and Cutout Check</title>
+<style>
+:root{color-scheme:light;--ink:#23392f;--pine:#185749;--paper:#fffdf8;--bg:#eef0e9;--edge:#d4ddd3;--muted:#52675e;--mint:#e2efe5;--sky:#e6f1f9;--blue:#215a80;--gold:#805018;--sand:#ffedbb;--teal:#147862;--rose:#fce8e0;--red:#8e3427;--violet:#5d4d77;--lavender:#eee8f5;--locate:#9a347e}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,sans-serif}
+h1,h2,h3,h4,p,figure{margin:0}a{color:inherit;text-underline-offset:2px}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--locate);outline-offset:2px}
+.app{--unit:clamp(78px,7vw,96px);--dock:48px;max-width:1580px;margin:auto;padding:clamp(9px,2vw,25px)}
+.hero,.bar,.tools,.floor-head,.map-head,.location-list,.station>header,.legend,.links{display:flex;align-items:center;flex-wrap:wrap;gap:5px 9px}
+.hero{justify-content:space-between;background:#193e34;color:#fffdf4;padding:clamp(13px,2.3vw,28px);border-radius:13px}
+.hero p{color:#e2efe6;font-size:13px}.eyebrow{font-size:10px!important;text-transform:uppercase;letter-spacing:.09em;font-weight:800}
+h1{font:clamp(27px,4.4vw,46px)/1.08 Georgia,serif;margin:3px 0 5px}
+h2,h3{font-family:Georgia,serif;line-height:1.15}h2{font-size:24px}h3{font-size:20px}
+.total{border-left:1px solid #8ba89a;padding-left:11px;font-size:11px}.total b{display:block;font:30px/1 Georgia,serif}
+.bar{position:sticky;top:0;z-index:5;justify-content:space-between;padding:6px 0;background:var(--bg)}
+.ui,.location-list a{display:inline-flex;align-items:center;gap:4px;padding:4px 7px;border:1px solid var(--edge);border-radius:6px;background:var(--paper);font:750 11px/1.25 system-ui,sans-serif;text-decoration:none}
+.ui:hover,.location-list a:hover{background:var(--mint)}.ui input{margin:0;accent-color:var(--pine)}
+#status{font-size:11px;font-weight:750;color:var(--pine)}
+[id]{scroll-margin-top:calc(var(--dock) + 10px)}
+.floor{margin:11px 0 19px}.floor-head,.map-head,.station>header{justify-content:space-between;margin-bottom:5px}
+.card,.station{min-width:0;border:1px solid var(--edge);border-radius:10px;background:var(--paper);padding:clamp(7px,1.1vw,13px)}
+.note,.floor-head p,.muted{font-size:11px;color:var(--muted)}.note{margin-top:5px}
+.cut-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0}
+.cut{padding:5px 7px;border:1px solid var(--edge);border-radius:6px;text-decoration:none;font-size:11px}
+.cut strong{display:block}.cut:hover strong{text-decoration:underline}
+.short{--flag-ink:var(--red);--flag-bg:var(--rose);--flag-edge:#dfaa9b}
+.tbc{--flag-ink:var(--violet);--flag-bg:var(--lavender);--flag-edge:#cabcdc}
+:is(.cut,.flag,.location-list a):is(.short,.tbc){background:var(--flag-bg);color:var(--flag-ink);border-color:var(--flag-edge)}
+details summary{cursor:pointer;font-weight:750}#cutouts details{margin-top:4px;font-size:11px}
+.workspace{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:9px;align-items:start}
+.map-card{position:sticky;top:var(--dock);z-index:2}
+.map-frame{overflow:auto;border:1px solid var(--edge);border-radius:7px;background:#faf9ef}
+.map{display:block;width:100%;height:auto}.map-frame.zoom .map{min-width:900px}
+.defs{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+.room{fill:#f2ebdc;stroke:#506459;stroke-width:4}.wet{fill:#e1edf1}.service{fill:#e3ece1}.stair{fill:#eae9e0}
+.out{fill:#f4f1e4;stroke:#7b8d81;stroke-width:3;stroke-dasharray:10 8}
+.furn{fill:#dcded4;stroke:#9ba99e;stroke-width:2}.rooms{font:750 26px system-ui,sans-serif;fill:#345046;text-anchor:middle}
+.wash{fill:url(#glow);opacity:var(--lit,0);pointer-events:none}.step{fill:#ffd476;opacity:calc(var(--lit,0)*.65);pointer-events:none}
+.lamp{fill:var(--bulb,#fffef4);stroke:var(--rim,#657986);stroke-width:3}
+.strip{fill:none;stroke:var(--strip,#5d82a1);stroke-width:var(--line,6);stroke-dasharray:var(--dash,12 6);stroke-linecap:round}
+[data-on]{--lit:1;--bulb:#ffd875;--rim:#986018;--strip:#e18b18;--line:10;--dash:none;--key-bg:#ffeca9;--key-line:#bb8b30;--dot:#bb7718}
+.fan-aura{fill:#4ab89c;opacity:var(--fan-aura,0);pointer-events:none}
+.fan-rim{fill:var(--fan-fill,#f5faf5);stroke:var(--fan-edge,#54847a);stroke-width:3;stroke-dasharray:var(--fan-dash,none)}
+.fan-blade,.fan-hub{fill:var(--fan-vane,#648d84)}.fan-hub{stroke:#f5faf5;stroke-width:1.5}
+.fan-point.approx{--fan-dash:5 3}.fan-point[data-on]{--fan-fill:#c8f2e5;--fan-edge:#147862;--fan-vane:#147862;--fan-aura:.35}
+.pin>circle:first-of-type{fill:var(--flag-bg,#fffdf4);stroke:var(--flag-ink,var(--pine));stroke-width:4}
+.pin text{font:850 24px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central;fill:var(--flag-ink,var(--pine));pointer-events:none}
+.pin[aria-current]>circle:first-of-type{fill:var(--flag-ink,var(--pine));stroke:white}.pin[aria-current] text{fill:white}
+.pin .locate-ring{fill:none;stroke:var(--locate);stroke-width:2.75;vector-effect:non-scaling-stroke;opacity:0;pointer-events:none}
+.pin:is(.located,:hover,:focus-visible) .locate-ring{opacity:1}.pin.located>circle:first-of-type{stroke:var(--locate)}
+.legend{font-size:10px;margin-top:5px;color:var(--muted)}.legend .light-on{color:var(--gold)}.legend .fan-on{color:var(--teal)}
+.locate-readout{min-height:1.4em;margin:3px 0;color:var(--locate);font-size:11px;font-weight:800}
+.linked{margin-top:5px;padding:5px 6px;border:1px solid var(--edge);border-radius:6px;background:#f5f7ef;font-size:11px}
+.links{margin-top:3px;max-height:105px;overflow:auto;padding:2px}
+.links a,.assignments a{display:block;width:fit-content;padding:2px 4px;border-radius:4px;background:var(--sky);color:var(--blue);font-size:10px;text-decoration:none}
+.links a:hover,.assignments a:hover{text-decoration:underline}.links small,.assignments small{display:block;font-size:9px}
+.location-list{margin-bottom:6px}.location-list a{font-size:10px}.location-list a[aria-current]{box-shadow:inset 0 0 0 1px currentColor}
+.stations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:start}
+.station.wide{grid-column:1/-1}.station:is(.short,.tbc){border-left:3px solid var(--flag-edge)}
+.station.located{box-shadow:inset 0 0 0 2px var(--locate)}
+.station:target,.station.jumped,.key.jumped{outline:2px solid #ad762b;outline-offset:2px}
+.flag,.role,.state{display:inline-block;border-radius:99px;padding:2px 5px;background:#ecf0e9;font-size:10px;font-weight:800}
+.flag.hold,.state.on{background:var(--sand);color:var(--gold)}
+.state.fan-on{background:#d0f0e6;color:var(--teal)}.role.main{background:var(--mint);color:#24573e}.role.remote{background:var(--sky);color:var(--blue)}
+.mini{display:flex;align-items:center;gap:6px;width:fit-content;margin:0 0 5px;color:var(--pine);font-size:10px}
+.mini svg{width:83px;height:auto;border:1px solid var(--edge);border-radius:4px;background:#f7f6ed}.mini circle{fill:var(--pine);stroke:white;stroke-width:9}
+.layout{padding:5px 0 0}.layout.front{overflow-x:auto;padding:5px 2px}.layout.front .row{display:grid;grid-template-columns:repeat(3,var(--unit));width:max-content}
+.layout.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:7px}
+.zone{min-width:0;border-left:1px solid var(--edge);padding-left:7px}.zone h4{font-size:11px;margin-bottom:5px;color:var(--muted)}
+.row{display:flex;align-items:flex-start;flex-wrap:wrap;gap:8px}.row+.row{margin-top:8px}
+.spec{font-size:12px}.spec+.spec{margin-top:3px}
+.plate{width:var(--unit);flex:0 0 var(--unit);min-width:0}
+.face{width:var(--unit);aspect-ratio:1;position:relative;display:flex;gap:2px;padding:4px;border:1px solid #b7c4ba;border-radius:7%;background:linear-gradient(140deg,#fffef9,#e4e8de);box-shadow:0 2px 3px #30463724}
+.key{appearance:none;position:relative;display:grid;place-content:center;flex:1 1 0;min-width:0;min-height:0;padding:3px 1px;text-align:center;border:1px solid var(--key-line,#c7d2c6);border-radius:4px;background:var(--key-bg,#f8f9f1);font:750 9px/1.12 system-ui,sans-serif;text-decoration:none;touch-action:manipulation}
+button.key:hover{border-color:#996827}
+.key::after{content:"";position:absolute;bottom:6px;left:50%;width:5px;height:5px;transform:translateX(-50%);border-radius:50%;background:var(--dot,#87968a)}
+.key.remote::after{background:var(--dot,#5886a3)}.key.fan-key[data-on]{--key-bg:#d0f0e6;--key-line:#3d9c85;--dot:var(--teal)}
+.rocker-number{color:#566b5f;font-size:9px}
+.dial .key{position:absolute;top:50%;left:50%;width:58%;height:auto;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;padding:0;box-shadow:0 2px 4px #29473338}
+.dial .key::before{content:"";position:absolute;top:12%;left:calc(50% - 1px);width:2px;height:15%;border-radius:2px;background:var(--dot,#687c6f)}
+.dial .key::after{bottom:18%}
+.panel{display:grid;grid-template-rows:minmax(0,1fr) 18%;padding:5px;gap:4px}
+.screen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:2px;padding:3px;border-radius:4px;background:#244238}
+.screen.entry{grid-template-rows:repeat(2,minmax(0,1fr))}
+.screen .key{padding:1px;font-size:8px;border-radius:2px;overflow-wrap:anywhere}.screen .key::after{display:none}
+.screen .weather{grid-column:1/-1;background:#35584c;color:#f6fff7;border-color:#5b776b}.screen .placeholder{background:#ebefe6;color:#4a6458}
+.physical{display:grid;grid-template-columns:1fr 1fr;gap:2px}.physical i{border:1px solid #c9d1c5;border-radius:2px;background:#f2f3ec}
+.face.rack{align-items:center;justify-content:center;border-style:dashed;box-shadow:none;font:750 10px system-ui,sans-serif;color:var(--muted)}
+.face.appliance .key{background:#f4f1e8}.face.appliance .key::after{background:#bf8965}
+figcaption{padding-top:4px;font-size:11px;line-height:1.23}
+.plate-group{display:block;margin-bottom:2px;font-size:10px}
+.functions{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+.function{display:flex;align-items:baseline;gap:4px;font-weight:700;overflow-wrap:anywhere}
+.function[data-on]{color:var(--gold)}.function.fan-key[data-on]{color:var(--teal)}
+.gang-index{flex:none;color:var(--muted);font:800 9px/1.2 system-ui,sans-serif}
+.panel-caption,.minor{display:block;font-size:10px;color:var(--muted)}.minor{margin-top:2px}
+.wiring-only{display:none}.show-wiring .wiring-only{display:block}
+.assignments{margin-top:4px;color:var(--muted)}.assignment{display:grid;gap:2px;margin-top:3px;padding-top:3px;border-top:1px solid var(--edge);overflow-wrap:anywhere}
+.assignment .role{width:fit-content}.assignment b{font-size:10px}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;margin:6px 0;font-size:12px;text-align:right}
+td,th{padding:4px 6px;border-bottom:1px solid var(--edge)}th:first-child{text-align:left}
+#purchase details{margin-top:7px;font-size:12px}#purchase ul{padding-left:18px}#purchase li+li{margin-top:5px}
+@media(max-width:900px){.workspace{display:block}.bar{position:static}.map-card{top:0;max-height:52vh;overflow:auto;margin-bottom:7px}.map-frame{max-height:32vh}}
+@media(max-width:630px){.app{--unit:clamp(78px,25vw,92px)}.stations,.cut-grid,.layout.split{grid-template-columns:1fr}.row{gap:6px}.location-list{flex-wrap:nowrap;overflow:auto;white-space:nowrap;padding-bottom:3px}}
+@media print{
+ body{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .bar,.location-list,.zoom-btn,.linked,.locate-readout{display:none!important}
+ .workspace{display:block}.map-card,.map-frame{position:static;max-height:none;overflow:visible}
+ .map-frame.zoom .map{min-width:0}.station{break-inside:avoid}.wiring-only{display:block}.floor+.floor,#purchase{break-before:page}
+}
+</style>
+</head>
+<body>
+<svg class="defs" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<radialGradient id="glow"><stop stop-color="#ffca4e" stop-opacity=".91"/><stop offset=".65" stop-color="#ffda7d" stop-opacity=".44"/><stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/></radialGradient>
+<pattern id="steps" width="20" height="16" patternUnits="userSpaceOnUse"><path d="M0 1H20" stroke="#9cab9f" stroke-width="2"/></pattern>
+<circle id="lamp" class="lamp" r="9"/>
+<g id="fan-symbol"><circle class="fan-aura" r="34"/><circle class="fan-rim" r="22"/><path id="vane" class="fan-blade" d="M-3-3C-9-8-8-18-3-18C2-19 7-13 4-6Z"/><use href="#vane" transform="rotate(120)"/><use href="#vane" transform="rotate(240)"/><circle class="fan-hub" r="4"/></g>
+<g id="shell-1">
+<rect class="out" x="-135" y="299" width="210" height="340" rx="7"/>
+<path class="room" d="M93 94H659V638H93Z"/><path class="room stair" d="M670 94H787V511H777V675H670Z"/>
+<path class="room service" d="M791 94H972V247H1256V639H791Z"/><path class="room wet" d="M978 94H1256V242H978Z"/>
+<path class="room" d="M1269 94H1527V218H1269Z"/><path class="room service" d="M1269 227H1537V425L1323 637H1269Z"/>
+<rect x="681" y="203" width="96" height="302" fill="url(#steps)"/>
+<path class="furn" d="M118 194h57v269h-57z M798 243h37v292h-37z M991 253h255v39H991z M993 395h176v61H993z"/>
+<rect class="furn" x="519" y="256" width="62" height="207" rx="31"/>
+<g class="rooms"><text x="-35" y="350">Porch</text><text x="291" y="399">Living</text><text x="547" y="496">Dining</text><text x="1116" y="193">Powder</text><text x="1070" y="532">Dry kitchen</text><text x="1410" y="369">Wet kitchen</text><text x="1379" y="141">Helper</text></g>
+</g>
+<g id="shell-2">
+<rect class="out" x="-64" y="115" width="167" height="566" rx="7"/>
+<path class="room" d="M117 115H827V225H692V551H827V681H117Z"/><path class="room stair" d="M693 225H827V552H693Z"/>
+<path class="room" d="M842 115H1323V326H1105V412H842Z M842 425H1105V512H1323V681H842Z"/><path class="room wet" d="M1117 338H1323V499H1117Z"/>
+<rect x="706" y="239" width="106" height="266" fill="url(#steps)"/>
+<path class="furn" d="M174 267H484V301H214V519H174Z M905 442h166v121H905z M1190 129h108v123h-34v-93h-74z"/>
+<g class="rooms"><text x="21" y="384">Balcony</text><text x="385" y="470">Family lounge</text><text x="1056" y="289">Study</text><text x="1093" y="581">Bedroom</text><text x="1224" y="403">Bath 1</text></g>
+</g>
+<g id="shell-3">
+<path class="room wet" d="M116 86H548V285H116Z"/><path class="room" d="M116 298H560V607H421V678H240V607H116V506H62V370H116Z"/>
+<path class="room stair" d="M561 298H715V678H561Z M717 296H859V643H717Z"/><path class="room service" d="M561 86H1383V315H1147V406H862V296H561Z"/>
+<path class="room wet" d="M1160 329H1382V501H1160Z"/><path class="room" d="M863 421H1147V511H1382V640H1142V679H993V640H863Z"/>
+<rect x="729" y="309" width="117" height="202" fill="url(#steps)"/>
+<path class="furn" d="M715 104h645v42H715z M580 105h31v167h-31z M879 369h252v32H879z M123 116h77v140h-77z"/>
+<rect class="furn" x="224" y="385" width="213" height="176" rx="7"/>
+<g class="rooms"><text x="332" y="230">Master bath</text><text x="334" y="485">Master bedroom</text><text x="1008" y="174">Walk-in wardrobe</text><text x="1100" y="565">Bedroom</text><text x="1281" y="397">Bath 2</text></g>
+</g>
+</defs></svg>
+
+<main class="app">
+<header class="hero" id="top">
+<div><p class="eyebrow">Duku House</p><h1>Interactive switch plan</h1><p>Hover to locate a switch. Press to preview its lights or fans. No live devices are connected.</p></div>
+<div class="total"><b>63</b>planned devices and allowances</div>
+</header>
+<nav class="bar" aria-label="Plan navigation">
+<div class="tools"><a class="ui" href="#level-1">Level 1</a><a class="ui" href="#level-2">Level 2</a><a class="ui" href="#level-3">Level 3</a><a class="ui" href="#cutouts">Cutouts</a><a class="ui" href="#purchase">Purchase checks</a></div>
+<div class="tools" id="interactive-tools" hidden><span id="status" role="status"></span><label class="ui"><input type="checkbox" id="wiring"> Wiring details</label><button class="ui" id="reset" type="button">All off</button><button class="ui" id="print" type="button">Print</button></div>
+</nav>
+<noscript><p class="note">The maps and control summaries are available. Enable JavaScript for the interactive faceplates.</p></noscript>
+
+<section class="card" id="cutouts">
+<h2>Cutout check</h2>
+<div class="cut-grid">
+<a class="cut short" href="#l1a"><strong>Front door · L1A</strong>6 planned / 4 carved · Needs 2 more</a>
+<a class="cut short" href="#l1c"><strong>Dining side · L1C</strong>4 planned / 3 carved · Needs 1 more</a>
+<a class="cut short" href="#l1e-right"><strong>Dry kitchen, right · L1E</strong>4 planned / 3 carved · Needs 1 more</a>
+<a class="cut tbc" href="#l1f"><strong>Kitchen controls · L1F</strong>3 planned · Carved count TBC</a>
+<a class="cut tbc" href="#l2i"><strong>Stairs to Level 3 · L2I</strong>1 planned · Carved count TBC</a>
+</div>
+<details><summary>Flexible stations and site notes</summary>
+<p class="note">Planned counts: <a href="#l2b">Family lounge (L2B) 4</a> · <a href="#l2c">Upper landing side (L2C) 2</a> · <a href="#l2d">Balcony (L2D) 1</a> · <a href="#l3c">Master bath (L3C) 3</a> · <a href="#l3d">Bedside 1 (L3D) 2</a> · <a href="#l3e">Bedside 2 (L3E) 1</a>.</p>
+<p class="note">The left side of L1E remains 2 / 2. L1G shows only the pantry-wall dimmer; reconcile any earlier cutouts on site. L2H and L3I each show two plates for two carved openings, with the heater remotes on validation hold. No additional cuts are assumed approved.</p>
+</details>
+</section>
+
+<section class="floor" id="level-1">
+<header class="floor-head"><h2>Level 1</h2><p>28 planned · <a href="#cutouts">Four more openings needed across three stations</a></p></header>
+<div class="workspace"><aside class="card map-card">
+<div class="map-head"><b>Living, dining and kitchens</b><button class="ui zoom-btn" type="button" aria-pressed="false" hidden>Zoom map</button></div>
+<div class="map-frame"><svg class="map" viewBox="-155 68 1715 630" role="group" aria-label="Level 1 lights, fans and switch stations">
+<use href="#shell-1"/>
+<g data-load="2"><ellipse class="wash" cx="287" cy="345" rx="200" ry="220"/><use href="#lamp" x="143" y="175"/><use href="#lamp" x="377" y="175"/><use href="#lamp" x="143" y="354"/><use href="#lamp" x="377" y="537"/></g>
+<path data-load="3" class="strip" d="M612 121H114V402M114 548V619H622"/>
+<g data-load="4"><title>TV-wall strip</title><path class="strip" d="M140 145H372"/></g>
+<g data-load="6"><ellipse class="wash" cx="570" cy="356" rx="89" ry="249"/><use href="#lamp" x="610" y="175"/><use href="#lamp" x="610" y="537"/></g>
+<g data-load="7"><ellipse class="wash" cx="548" cy="360" rx="71" ry="137"/><use href="#lamp" x="548" y="291"/><use href="#lamp" x="548" y="429"/></g>
+<g data-load="9"><path class="step" d="M680 105H780V508H680Z"/><use href="#lamp" x="725" y="146"/></g>
+<g data-load="10"><ellipse class="wash" cx="722" cy="557" rx="47" ry="43"/><use href="#lamp" x="726" y="566"/></g>
+<g data-load="11"><title>Storeroom light beside the stairs</title><ellipse class="wash" cx="723" cy="420" rx="44" ry="45"/><use href="#lamp" x="723" y="420"/></g>
+<g data-load="12"><ellipse class="wash" cx="1058" cy="459" rx="200" ry="186"/><use href="#lamp" x="903" y="145"/><use href="#lamp" x="903" y="353"/><use href="#lamp" x="1204" y="353"/><use href="#lamp" x="903" y="578"/><use href="#lamp" x="1204" y="578"/></g>
+<g data-load="14"><ellipse class="wash" cx="1071" cy="433" rx="119" ry="78"/><use href="#lamp" x="1022" y="433"/><use href="#lamp" x="1117" y="433"/></g>
+<path data-load="15" class="strip" d="M983 265H1247"/><path data-load="16" class="strip" d="M814 363V496"/>
+<g data-load="18"><ellipse class="wash" cx="1090" cy="155" rx="108" ry="59"/><use href="#lamp" x="1036" y="141"/><use href="#lamp" x="1116" y="141"/></g>
+<path data-load="19" class="strip" d="M988 230H1153M1248 100V231"/>
+<g data-load="21"><ellipse class="wash" cx="1378" cy="403" rx="106" ry="151"/><use href="#lamp" x="1400" y="286"/><use href="#lamp" x="1354" y="529"/></g>
+<g data-load="23"><ellipse class="wash" cx="1400" cy="158" rx="116" ry="55"/><use href="#lamp" x="1400" y="158"/></g>
+<g data-load="pt"><ellipse class="wash" cx="-43" cy="417" rx="87" ry="54"/><use href="#lamp" x="-82" y="413"/><use href="#lamp" x="-42" y="413"/><use href="#lamp" x="-2" y="413"/></g>
+<g data-load="pw"><ellipse class="wash" cx="37" cy="484" rx="57" ry="53"/><use href="#lamp" x="52" y="487"/></g>
+<g data-load="pg"><ellipse class="wash" cx="-45" cy="580" rx="90" ry="48"/><use href="#lamp" x="-99" y="580"/><use href="#lamp" x="-46" y="580"/><use href="#lamp" x="8" y="580"/></g>
+<g class="fan-point" data-fan="5" transform="translate(292 302)"><title>Living-room fan</title><use href="#fan-symbol"/></g>
+<g class="fan-point" data-fan="8" transform="translate(639 285) scale(.72)"><title>Dining fan — stair-side wall</title><use href="#fan-symbol"/></g>
+<g class="fan-point approx" data-fan="17" transform="translate(1234 586) scale(.8)"><title>Dry-kitchen fan — indicative</title><use href="#fan-symbol"/></g>
+<g class="fan-point" data-fan="22" transform="translate(1313 244) scale(.84)"><title>Wet-kitchen wall fan</title><use href="#fan-symbol"/></g>
+<g class="fan-point" data-fan="24" transform="translate(1329 95) scale(.84)"><title>Helper-room wall fan</title><use href="#fan-symbol"/></g>
+<a class="pin short" href="#l1a" aria-label="Front door, L1A, short two openings" transform="translate(102 466)"><circle r="24"/><text>A</text></a>
+<a class="pin" href="#l1b" aria-label="TV wall, L1B" transform="translate(602 108)"><circle r="24"/><text>B</text></a>
+<a class="pin short" href="#l1c" aria-label="Dining side, L1C, short one opening" transform="translate(628 243)"><circle r="24"/><text>C</text></a>
+<a class="pin" href="#l1d" aria-label="Under-stair pantry and store, L1D" transform="translate(681 622)"><circle r="24"/><text>D</text></a>
+<a class="pin short" href="#l1e" aria-label="Powder room and dry kitchen, L1E, right side short one opening" transform="translate(967 204)"><circle r="24"/><text>E</text></a>
+<a class="pin tbc" href="#l1f" aria-label="Kitchen controls, L1F" transform="translate(800 200)"><circle r="24"/><text>F</text></a>
+<a class="pin" href="#l1g" aria-label="Kitchen pantry wall, L1G" transform="translate(802 339)"><circle r="24"/><text>G</text></a>
+<a class="pin" href="#l1h" aria-label="Dry-kitchen approach, L1H" transform="translate(801 505)"><circle r="24"/><text>H</text></a>
+<a class="pin" href="#l1i" aria-label="Dry kitchen far side, L1I" transform="translate(1212 624)"><circle r="24"/><text>I</text></a>
+<a class="pin" href="#l1j" aria-label="Wet-kitchen approach, L1J" transform="translate(1287 498)"><circle r="24"/><text>J</text></a>
+<a class="pin" href="#l1k" aria-label="Helper’s room approach, L1K" transform="translate(1417 210)"><circle r="24"/><text>K</text></a>
+<a class="pin" href="#l1l" aria-label="Stairs to Level 2, L1L" transform="translate(708 234)"><circle r="24"/><text>L</text></a>
+</svg></div>
+<div class="legend"><b class="light-on">● Light on</b><b class="fan-on">✿ Fan on</b><span>Dashed fans are approximate · Porch schematic</span></div>
+<p class="locate-readout" hidden></p><div class="linked" hidden><strong>Linked switches</strong><div class="linked-body"><p class="muted">Press a switch to see its linked controls.</p></div></div>
+</aside><div>
+<nav class="location-list" aria-label="Level 1 stations" hidden></nav>
+<div class="stations">
+<article id="l1a" class="station wide short" data-feed="Neutral reported at the station. Confirm the feed at each box, including the two additional boxes.">
+<header><h3>Front door</h3><span class="flag short">L1A · 6 / 4 · Needs 2 openings</span></header>
+<div class="layout front"><p class="spec" data-plates="P:weather,master,~1 D:2 D:3">NSPanel, living downlights and living pelmet.</p><p class="spec" data-plates="Q:pt,pw,pg TL:~2,~3,~5 TD:~6,~7,~8">Car porch, living room and dining room triples.</p></div>
+</article>
+<article id="l1b" class="station" data-feed="Neutral TBC. On/off only; no TV-wall remote.">
+<header><h3>TV wall</h3><span class="flag">L1B · 1 / 1</span></header><div class="layout"><p class="spec" data-plates="S:4">TV-wall strip.</p></div></article>
+<article id="l1c" class="station short" data-feed="Neutral reported. Both lighting pairs on the triples are programmed remotes. Each fan is wired on its own room’s triple. Verify the fan ratings and the feed in each box.">
+<header><h3>Dining side</h3><span class="flag short">L1C · 4 / 3 · Needs 1 opening</span></header>
+<div class="layout"><p class="spec" data-plates="D:6 D:7">Dining downlight and pendant dimmers.</p><p class="spec" data-plates="TL:~2,~3,5 TD:~6,~7,8">Living and dining triples, each with two lighting commands and one wired fan.</p></div>
+</article>
+<article id="l1d" class="station" data-feed="Neutral TBC.">
+<header><h3>Under-stair pantry and store</h3><span class="flag">L1D · 1 / 1</span></header><div class="layout"><p class="spec" data-plates="B:10,11">Pantry light and storeroom light.</p></div></article>
+<article id="l1e" class="station wide short" data-feed="Left heater neutral provision only; verify the lighting feed separately. On the right, verify each appliance’s own feed, required rating and isolator type. Previous kitchen water heater (#13) is unassigned and not counted.">
+<header><h3>Powder room and dry kitchen</h3><span class="flag">L1E · Left 2 / 2</span><span class="flag short">Right 4 / 3 · Needs 1 opening</span></header>
+<div class="layout split">
+<div class="zone"><h4>Powder room · left</h4><p class="spec" data-plates="B:18,19 H:20">Downlights, strip and toilet heater.</p></div>
+<div class="zone" id="l1e-right"><h4>Dry kitchen · right</h4><p class="spec" data-plates="S:15 A:hob A:hood A:dishwasher">Cooking LED strip single, then separate 20 A control allowances for the hob, hood and dishwasher.</p></div>
+</div></article>
+<article id="l1f" class="station wide tbc" data-feed="Neutral and carved count TBC. The first two rockers command the H2 dimmers above; the third switches the fan. Verify a suitable with-neutral feed, independent button events and fan-load suitability.">
+<header><h3>Kitchen controls, stair-side wall</h3><span class="flag tbc">L1F · 3 planned · Cutout TBC</span></header>
+<div class="layout"><p class="spec" data-plates="D:12 D:14">Kitchen downlight and island pendant dimmers.</p><p class="spec" data-plates="TK:~12,~14,17">Below: kitchen downlights, island pendant and wired kitchen fan.</p></div>
+</article>
+<article id="l1g" class="station wide" data-feed="Neutral TBC. Verify the dimmable pantry-wall driver and back-box feed.">
+<header><h3>Kitchen pantry wall</h3><span class="flag">L1G · 1 plate</span></header><div class="layout"><p class="spec" data-plates="D:16">Pantry-wall dimmer.</p></div></article>
+<article id="l1h" class="station" data-feed="Neutral reported. Three programmed commands to L1F and L1G.">
+<header><h3>Dry-kitchen approach</h3><span class="flag">L1H · 1 / 1</span></header><div class="layout"><p class="spec" data-plates="T:~12,~14,~16">Downlights, island pendant and pantry wall.</p></div></article>
+<article id="l1i" class="station" data-feed="With-neutral triple. All three buttons command the wired mains at L1F.">
+<header><h3>Dry kitchen, far side</h3><span class="flag">L1I · 1 / 1</span></header><div class="layout"><p class="spec" data-plates="T:~12,~14,~17">Downlights, island pendant and fan.</p></div></article>
+<article id="l1j" class="station" data-feed="Neutral reported. Verify fan rating. Rack control remains separate, with model and requirements TBC.">
+<header><h3>Wet-kitchen approach</h3><span class="flag">L1J · 2 / 2</span></header><div class="layout"><p class="spec" data-plates="B:21,22 LR">Downlights and wall fan; separate laundry rack control.</p></div></article>
+<article id="l1k" class="station" data-feed="No neutral reported. The light-and-fan double is on hardware hold.">
+<header><h3>Helper’s room approach</h3><span class="flag">L1K · 1 / 1</span><span class="flag hold">Hardware hold</span></header><div class="layout"><p class="spec" data-plates="X:23,24">Helper-room light and wall fan.</p></div></article>
+<article id="l1l" class="station" data-feed="Neutral TBC. Wired stair-light main.">
+<header><h3>Stairs to Level 2</h3><span class="flag">L1L · 1 / 1</span></header><div class="layout"><p class="spec" data-plates="S:9">Level 1–2 stair lights.</p></div></article>
+</div></div></div></section>
+
+<section class="floor" id="level-2">
+<header class="floor-head"><h2>Level 2</h2><p>16 planned · <a href="#l2i">L2I cutout TBC</a></p></header>
+<div class="workspace"><aside class="card map-card">
+<div class="map-head"><b>Family lounge, balcony and bedrooms</b><button class="ui zoom-btn" type="button" aria-pressed="false" hidden>Zoom map</button></div>
+<div class="map-frame"><svg class="map" viewBox="-80 88 1430 626" role="group" aria-label="Level 2 lights, fans and switch stations">
+<use href="#shell-2"/>
+<g data-load="9"><path class="step" d="M702 407H818V550H702Z"/><use href="#lamp" x="765" y="620"/></g>
+<g data-load="36"><path class="step" d="M702 226H818V407H702Z"/><use href="#lamp" x="758" y="171"/></g>
+<g data-load="25"><ellipse class="wash" cx="385" cy="409" rx="269" ry="272"/><use href="#lamp" x="177" y="205"/><use href="#lamp" x="385" y="205"/><use href="#lamp" x="593" y="205"/><use href="#lamp" x="177" y="416"/><use href="#lamp" x="593" y="416"/><use href="#lamp" x="177" y="627"/><use href="#lamp" x="385" y="627"/><use href="#lamp" x="593" y="627"/></g>
+<path data-load="26" class="strip" d="M128 119V670"/>
+<g data-load="28"><title>Family feature-wall strip — lounge side of the stairs</title><path class="strip" d="M661 273V545"/></g>
+<g data-load="29"><ellipse class="wash" cx="26" cy="425" rx="76" ry="260"/><use href="#lamp" x="38" y="296"/><use href="#lamp" x="38" y="521"/></g>
+<g data-load="31"><ellipse class="wash" cx="1068" cy="551" rx="224" ry="129"/><use href="#lamp" x="895" y="453"/><use href="#lamp" x="1071" y="453"/><use href="#lamp" x="897" y="626"/><use href="#lamp" x="1071" y="626"/><use href="#lamp" x="1215" y="597"/></g>
+<g data-load="33"><ellipse class="wash" cx="1058" cy="254" rx="213" ry="136"/><use href="#lamp" x="895" y="169"/><use href="#lamp" x="1071" y="169"/><use href="#lamp" x="895" y="359"/><use href="#lamp" x="1071" y="359"/></g>
+<g data-load="35"><ellipse class="wash" cx="1235" cy="422" rx="84" ry="70"/><use href="#lamp" x="1200" y="422"/><use href="#lamp" x="1285" y="421"/></g>
+<g class="fan-point" data-fan="27" transform="translate(338 384)"><title>Family-lounge fan</title><use href="#fan-symbol"/></g>
+<g class="fan-point approx" data-fan="30" transform="translate(28 427)"><title>Balcony fan — schematic</title><use href="#fan-symbol"/></g>
+<g class="fan-point" data-fan="32" transform="translate(970 557)"><title>Level 2 bedroom fan</title><use href="#fan-symbol"/></g>
+<g class="fan-point" data-fan="34" transform="translate(977 273)"><title>Study fan</title><use href="#fan-symbol"/></g>
+<g class="fan-point approx" data-fan="35" transform="translate(1147 386) scale(.83)"><title>Bath 1 exhaust — switched with lights</title><use href="#fan-symbol"/></g>
+<a class="pin" href="#l2a" aria-label="Level 2 landing, L2A" transform="translate(725 519)"><circle r="24"/><text>A</text></a>
+<a class="pin" href="#l2b" aria-label="Family lounge, L2B" transform="translate(665 574)"><circle r="24"/><text>B</text></a>
+<a class="pin" href="#l2c" aria-label="Family lounge upper landing side, L2C" transform="translate(675 235)"><circle r="24"/><text>C</text></a>
+<a class="pin" href="#l2d" aria-label="Balcony door, L2D" transform="translate(76 205)"><circle r="24"/><text>D</text></a>
+<a class="pin" href="#l2e" aria-label="Study door, L2E" transform="translate(856 228)"><circle r="24"/><text>E</text></a>
+<a class="pin" href="#l2f" aria-label="Bedroom door, L2F" transform="translate(853 508)"><circle r="24"/><text>F</text></a>
+<a class="pin" href="#l2g" aria-label="Bath 1 study side, L2G" transform="translate(1151 309)"><circle r="24"/><text>G</text></a>
+<a class="pin" href="#l2h" aria-label="Bath 1 bedroom side, L2H" transform="translate(1160 534)"><circle r="24"/><text>H</text></a>
+<a class="pin tbc" href="#l2i" aria-label="Stairs to Level 3, L2I" transform="translate(726 280)"><circle r="24"/><text>I</text></a>
+</svg></div>
+<div class="legend"><b class="light-on">● Light on</b><b class="fan-on">✿ Fan on</b><span>Dashed fans are approximate · Balcony schematic</span></div>
+<p class="locate-readout" hidden></p><div class="linked" hidden><strong>Linked switches</strong><div class="linked-body"><p class="muted">Press a switch to see its linked controls.</p></div></div>
+</aside><div>
+<nav class="location-list" aria-label="Level 2 stations" hidden></nav>
+<div class="stations">
+<article id="l2a" class="station" data-feed="Neutral reported. Commands the Level 1–2 stair main at L1L.">
+<header><h3>Level 2 landing</h3><span class="flag">L2A · 1 / 1</span></header><div class="layout"><p class="spec" data-plates="S:~9">Level 1–2 stair lights.</p></div></article>
+<article id="l2b" class="station wide" data-feed="Neutral reported. Confirm shared feed and fan rating for the feature-wall and fan double.">
+<header><h3>Family lounge</h3><span class="flag">L2B · 4 planned · Flexible</span></header>
+<div class="layout"><p class="spec" data-plates="D:25 D:26">Lounge downlight and pelmet dimmers.</p><p class="spec" data-plates="B:~25,~26 B:28,27">Downlights, pelmet, feature wall and fan.</p></div></article>
+<article id="l2c" class="station" data-feed="Neutral reported. Both doubles are command-only.">
+<header><h3>Family lounge, upper landing side</h3><span class="flag">L2C · 2 planned · Flexible</span></header>
+<div class="layout"><p class="spec" data-plates="B:~25,~26 B:~28,~27">Lounge downlights, pelmet, feature wall and fan.</p></div></article>
+<article id="l2d" class="station" data-feed="No neutral reported. One 2-gang plate; verify its feed, lamp load and exact fan rating.">
+<header><h3>Balcony door</h3><span class="flag">L2D · 1 planned · Flexible</span><span class="flag hold">Hardware hold</span></header><div class="layout"><p class="spec" data-plates="X:29,30">Balcony lights and fan.</p></div></article>
+<article id="l2e" class="station" data-feed="Neutral reported. L2E is the study on the marked drawing.">
+<header><h3>Study door</h3><span class="flag">L2E · 2 / 2</span></header><div class="layout"><p class="spec" data-plates="D:33">Study downlight dimmer.</p><p class="spec" data-plates="B:~33,34">Downlights and fan.</p></div></article>
+<article id="l2f" class="station" data-feed="Neutral reported. L2F is the bedroom on the marked drawing.">
+<header><h3>Level 2 bedroom door</h3><span class="flag">L2F · 2 / 2</span></header><div class="layout"><p class="spec" data-plates="D:31">Bedroom downlight dimmer.</p><p class="spec" data-plates="B:~31,32">Downlights and fan.</p></div></article>
+<article id="l2g" class="station" data-feed="Neutral TBC. Verify compatibility with the combined lighting and exhaust load.">
+<header><h3>Bath 1, study side</h3><span class="flag">L2G · 1 / 1</span></header><div class="layout"><p class="spec" data-plates="B:35,~20">Light and exhaust, plus heater command.</p></div></article>
+<article id="l2h" class="station" data-feed="Supply TBC. WS-K01D would send commands only to the heater main at L1E. Unloaded operation is not confirmed.">
+<header><h3>Bath 1, bedroom side</h3><span class="flag">L2H · 2 / 2</span><span class="flag hold">Heater remote hold</span></header><div class="layout"><p class="spec" data-plates="S:~35 HR:~20">Light/exhaust remote and dedicated heater remote.</p></div></article>
+<article id="l2i" class="station tbc" data-feed="Neutral and carved count TBC. Wired main for the Level 2–3 stairs.">
+<header><h3>Stairs to Level 3</h3><span class="flag tbc">L2I · 1 planned · Cutout TBC</span></header><div class="layout"><p class="spec" data-plates="S:36">Level 2–3 stair lights.</p></div></article>
+</div></div></div></section>
+
+<section class="floor" id="level-3">
+<header class="floor-head"><h2>Level 3</h2><p>19 planned</p></header>
+<div class="workspace"><aside class="card map-card">
+<div class="map-head"><b>Master suite, wardrobe and bedroom</b><button class="ui zoom-btn" type="button" aria-pressed="false" hidden>Zoom map</button></div>
+<div class="map-frame"><svg class="map" viewBox="38 59 1375 644" role="group" aria-label="Level 3 lights, fans and switch stations">
+<use href="#shell-3"/>
+<g data-load="36"><path class="step" d="M722 303H854V641H722Z"/><use href="#lamp" x="789" y="583"/></g>
+<g data-load="37"><title>Master pendant — passage left of the stairs</title><ellipse class="wash" cx="632" cy="456" rx="62" ry="85"/><use href="#lamp" x="632" y="456"/></g>
+<g data-load="38"><ellipse class="wash" cx="329" cy="446" rx="208" ry="150"/><use href="#lamp" x="189" y="359"/><use href="#lamp" x="458" y="360"/><use href="#lamp" x="189" y="523"/><use href="#lamp" x="457" y="524"/></g>
+<g data-load="39"><ellipse class="wash" cx="413" cy="572" rx="62" ry="47"/><use href="#lamp" x="427" y="577"/></g>
+<g data-load="40"><ellipse class="wash" cx="199" cy="570" rx="62" ry="47"/><use href="#lamp" x="205" y="577"/></g>
+<path data-load="41" class="strip" d="M231 608H424"/>
+<g data-load="43"><ellipse class="wash" cx="382" cy="181" rx="155" ry="90"/><use href="#lamp" x="273" y="186"/><use href="#lamp" x="383" y="186"/><use href="#lamp" x="495" y="186"/></g>
+<path data-load="44" class="strip" d="M291 101H545"/>
+<g data-load="47"><ellipse class="wash" cx="664" cy="196" rx="97" ry="80"/><use href="#lamp" x="664" y="196"/></g>
+<path data-load="48" class="strip" d="M581 101V288M714 102H1379"/>
+<g data-load="50"><title>Wardrobe downlights</title><ellipse class="wash" cx="1091" cy="228" rx="282" ry="114"/><use href="#lamp" x="870" y="212"/><use href="#lamp" x="1258" y="215"/></g>
+<path data-load="sl" class="strip" d="M879 391H1144"/>
+<g data-load="52"><ellipse class="wash" cx="1103" cy="551" rx="218" ry="114"/><use href="#lamp" x="919" y="470"/><use href="#lamp" x="1092" y="470"/><use href="#lamp" x="918" y="587"/><use href="#lamp" x="1092" y="587"/></g>
+<g data-load="54"><ellipse class="wash" cx="1278" cy="421" rx="95" ry="66"/><use href="#lamp" x="1249" y="418"/><use href="#lamp" x="1342" y="418"/></g>
+<g class="fan-point" data-fan="42" transform="translate(326 431)"><title>Master-bedroom fan</title><use href="#fan-symbol"/></g>
+<g class="fan-point approx" data-fan="45" transform="translate(510 246) scale(.84)"><title>Master-bathroom fan — indicative</title><use href="#fan-symbol"/></g>
+<g class="fan-point" data-fan="51" transform="translate(1005 244)"><title>Walk-in wardrobe fan</title><use href="#fan-symbol"/></g>
+<g class="fan-point" data-fan="53" transform="translate(1000 527)"><title>Level 3 bedroom fan</title><use href="#fan-symbol"/></g>
+<g class="fan-point approx" data-fan="54" transform="translate(1187 386) scale(.83)"><title>Bath 2 exhaust — switched with downlights</title><use href="#fan-symbol"/></g>
+<a class="pin" href="#l3a" aria-label="Level 3 landing, L3A" transform="translate(753 516)"><circle r="24"/><text>A</text></a>
+<a class="pin" href="#l3b" aria-label="Master-bedroom entry, L3B" transform="translate(687 550)"><circle r="24"/><text>B</text></a>
+<a class="pin" href="#l3c" aria-label="Master-bathroom door, L3C" transform="translate(523 323)"><circle r="24"/><text>C</text></a>
+<a class="pin" href="#l3d" aria-label="Master bedside 1, L3D" transform="translate(426 571)"><circle r="24"/><text>D</text></a>
+<a class="pin" href="#l3e" aria-label="Master bedside 2, L3E" transform="translate(207 575)"><circle r="24"/><text>E</text></a>
+<a class="pin" href="#l3f" aria-label="Wardrobe master side, L3F" transform="translate(721 265)"><circle r="24"/><text>F</text></a>
+<a class="pin" href="#l3g" aria-label="Wardrobe landing side, L3G" transform="translate(880 313)"><circle r="24"/><text>G</text></a>
+<a class="pin" href="#l3h" aria-label="Bath 2 wardrobe side, L3H" transform="translate(1204 301)"><circle r="24"/><text>H</text></a>
+<a class="pin" href="#l3i" aria-label="Bath 2 bedroom side, L3I" transform="translate(1176 531)"><circle r="24"/><text>I</text></a>
+<a class="pin" href="#l3j" aria-label="Level 3 bedroom door, L3J" transform="translate(879 524)"><circle r="24"/><text>J</text></a>
+</svg></div>
+<div class="legend"><b class="light-on">● Light on</b><b class="fan-on">✿ Fan on</b><span>Dashed fans and wardrobe strip extents are indicative.</span></div>
+<p class="locate-readout" hidden></p><div class="linked" hidden><strong>Linked switches</strong><div class="linked-body"><p class="muted">Press a switch to see its linked controls.</p></div></div>
+</aside><div>
+<nav class="location-list" aria-label="Level 3 stations" hidden></nav>
+<div class="stations">
+<article id="l3a" class="station" data-feed="Neutral reported. Commands the Level 2–3 stair main at L2I.">
+<header><h3>Level 3 landing</h3><span class="flag">L3A · 1 / 1</span></header><div class="layout"><p class="spec" data-plates="S:~36">Level 2–3 stair lights.</p></div></article>
+<article id="l3b" class="station" data-feed="Neutral reported. The triple commands both dimmers; the fan is wired here. No heater or bedside-lamp buttons.">
+<header><h3>Master-bedroom entry</h3><span class="flag">L3B · 3 / 3</span></header><div class="layout"><p class="spec" data-plates="D:38 D:37">Master downlight and pendant dimmers.</p><p class="spec" data-plates="T:~38,~37,42">Downlights, pendant and fan.</p></div></article>
+<article id="l3c" class="station" data-feed="Neutral reported. Verify separate heater and lighting/fan feeds and retain required heater isolation.">
+<header><h3>Master-bathroom door</h3><span class="flag">L3C · 3 planned · Flexible</span></header><div class="layout"><p class="spec" data-plates="D:43">Bathroom downlight dimmer.</p><p class="spec" data-plates="T:~43,44,45 H:46">Downlights, strip, fan and wired heater main.</p></div></article>
+<article id="l3d" class="station wide" data-feed="Neutral reported. The NSPanel relay switches bedside lamp 1. Its headboard tile still commands the wired H2. No separate companion rocker.">
+<header><h3>Master bedside 1</h3><span class="flag">L3D · 2 planned · Flexible</span></header><div class="layout"><p class="spec" data-plates="P:39,~40,~41,~38,~37,~42 D:41">NSPanel on the left, headboard dimmer on the right.</p></div></article>
+<article id="l3e" class="station" data-feed="Neutral reported. The NSPanel relay switches bedside lamp 2.">
+<header><h3>Master bedside 2</h3><span class="flag">L3E · 1 planned · Flexible</span></header><div class="layout"><p class="spec" data-plates="P:40,~39,~41,~38,~37,~42">NSPanel: own lamp, other lamp, headboard, downlights, pendant and fan.</p></div></article>
+<article id="l3f" class="station" data-feed="Neutral reported. The master-side strip is on/off only.">
+<header><h3>Wardrobe, master side</h3><span class="flag">L3F · 2 / 2</span></header><div class="layout"><p class="spec" data-plates="D:47">Wardrobe pendant dimmer.</p><p class="spec" data-plates="B:~47,48">Pendant and master-side strip.</p></div></article>
+<article id="l3g" class="station" data-feed="Neutral reported. Verify shared supply and fan rating. No separate rear strip (#49) is added.">
+<header><h3>Wardrobe, landing side</h3><span class="flag">L3G · 2 / 2</span></header><div class="layout"><p class="spec" data-plates="D:50">Wardrobe downlight dimmer.</p><p class="spec" data-plates="T:~50,sl,51">Downlights, landing-side strip and fan.</p></div></article>
+<article id="l3h" class="station" data-feed="Neutral TBC. Verify compatibility with the combined downlight and exhaust load.">
+<header><h3>Bath 2, wardrobe side</h3><span class="flag">L3H · 1 / 1</span></header><div class="layout"><p class="spec" data-plates="B:54,~46">Light and exhaust, plus heater command.</p></div></article>
+<article id="l3i" class="station" data-feed="Supply TBC. WS-K01D would send commands only to the heater main at L3C. Unloaded operation is not confirmed.">
+<header><h3>Bath 2, bedroom side</h3><span class="flag">L3I · 2 / 2</span><span class="flag hold">Heater remote hold</span></header><div class="layout"><p class="spec" data-plates="S:~54 HR:~46">Light/exhaust remote and dedicated heater remote.</p></div></article>
+<article id="l3j" class="station" data-feed="Neutral reported. Verify suitability of the chosen fan relay.">
+<header><h3>Level 3 bedroom door</h3><span class="flag">L3J · 2 / 2</span></header><div class="layout"><p class="spec" data-plates="D:52">Bedroom downlight dimmer.</p><p class="spec" data-plates="B:~52,53">Downlights and fan.</p></div></article>
+</div></div></div></section>
+
+<section class="card" id="purchase">
+<h2>Purchase allowance</h2>
+<p class="note">Planning quantities, not an order or cutting list. Includes appliance allowances, two heater remotes on hold and one rack allowance. Separately fitted isolators and the gate interface are excluded. Faceplates show relative proportions, not cutout sizes.</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Device</th><th scope="col">L1</th><th scope="col">L2</th><th scope="col">L3</th><th scope="col">Total</th></tr></thead>
+<tbody>
+<tr><th scope="row">Aqara H2 rotary dimmer</th><td>7</td><td>4</td><td>7</td><td>18</td></tr>
+<tr><th scope="row">Aqara H1 mains single</th><td>3</td><td>3</td><td>2</td><td>8</td></tr>
+<tr><th scope="row">Aqara H1 mains double</th><td>4</td><td>8</td><td>3</td><td>15</td></tr>
+<tr><th scope="row">Aqara H1 mains triple</th><td>8</td><td>0</td><td>3</td><td>11</td></tr>
+<tr><th scope="row">SONOFF NSPanel · bedside units relay-equipped</th><td>1</td><td>0</td><td>2</td><td>3</td></tr>
+<tr><th scope="row">Appliance controls · 20 A requested, specification TBC</th><td>3</td><td>0</td><td>0</td><td>3</td></tr>
+<tr><th scope="row">Dedicated toilet heater mains · provisional</th><td>1</td><td>0</td><td>1</td><td>2</td></tr>
+<tr><th scope="row">Aqara 20A WS-K01D · remote only, on hold</th><td>0</td><td>1</td><td>1</td><td>2</td></tr>
+<tr><th scope="row">Separate laundry-rack control · allowance</th><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+</tbody>
+<tfoot><tr><th scope="row">Total</th><td>28</td><td>16</td><td>19</td><td><b>63</b></td></tr></tfoot>
+</table></div>
+<p class="note"><b>Unassigned:</b> The former kitchen water-heater control (#13) is not included. The two toilet heater mains and their remote links remain in the plan.</p>
+<details id="wiring-checks"><summary>Wiring and compatibility checks</summary>
+<ul>
+<li id="neutral-survey"><b>Neutral survey:</b> Of 34 regular H1s, 21 are at neutral-reported stations, 11 are TBC and two are at no-neutral points on hold. Of 18 H2s, 15 are at neutral-reported stations; two at L1F and one at L1G are TBC. Station reports do not verify every back box.</li>
+<li><b>Appliances:</b> Hob, hood and dishwasher each have a separate wall-control allowance at <a href="#l1e-right">dry-kitchen right (L1E)</a>. The 20 A rating is requested, not verified. Have the Licensed Electrical Worker check the actual models, ratings and required type of isolation before selecting hardware. These faceplates are not interactive.</li>
+<li><b>Feeds and openings:</b> Verify load routes, matching live and neutral in each box, and that loads on any shared-feed plate can use the same final circuit. Do not borrow a heater neutral. Review the <a href="#cutouts">cutout flags</a> before ordering or cutting.</li>
+<li id="h1-spec"><b>Fan and rack checks:</b> <a href="https://www.aqara.com/en/product/smart-wall-switch-h1-eu-with-neutral/specs/" target="_blank" rel="noopener noreferrer">H1 EU single/double ratings</a> are resistive, not fan ratings. Verify suitability for the kitchen fan at <a href="#l1f">L1F</a>, both fan outputs at <a href="#l1c">L1C</a> and the other fans and exhausts. Follow the rack manufacturer’s requirements for L1J.</li>
+<li><b>Programmed controls:</b> Verify distinct Home Assistant events on the exact H1 models, including mixed plates at L1C and L1F. Do not specify an unloaded no-neutral H1 for remote-only use.</li>
+<li id="heater-check"><b>Heater remotes:</b> The <a href="#r20-l2h">L2H</a> and <a href="#r46-l3i">L3I</a> Aqara SEA WS-K01D units are command-only and on validation hold. <a href="https://www.zigbee2mqtt.io/devices/WS-K01D.html" target="_blank" rel="noopener noreferrer">Zigbee2MQTT</a> lists decoupling and a separate action; verify manufacturer support for unloaded operation, the feed and physical button events. Keep one wired main per heater and retain required local isolation.</li>
+<li><b>Panels:</b> Each bedside NSPanel switches its own lamp through its built-in relay; the NSPanel Pro has no such relay. Both panels still command the headboard dimmer. Front-door Weather is a placeholder and Master has no assigned action.</li>
+<li><b>Plan assumptions:</b> Porch track, wall and garden gangs are proposed. Study L2E and bedroom L2F follow the marked drawing. Wardrobe rear strip #49 is not counted separately. The simpler layout is unchanged.</li>
+<li id="led-control"><b>Dimmable strips:</b> Living pelmet, family pelmet, master headboard and pantry wall. Match the actual drivers to the H2. This tool previews on/off, not brightness or fan speed.</li>
+</ul>
+</details>
+<p class="note" id="gate-interface"><b>Front gate:</b> The <a href="#r1-l1a">front-door tile</a> represents the planned installer-approved interface. No live gate action or separate gate plate.</p>
+<p class="note"><a href="#top">Back to top ↑</a></p>
+</section>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const app=document.querySelector('.app'), byId=id=>document.getElementById(id);
+  const ns='http://www.w3.org/2000/svg';
+  function el(tag,cls='',text=''){
+    const node=document.createElement(tag);
+    if(cls)node.className=cls;
+    if(text)node.textContent=text;
+    return node;
+  }
+  function svgEl(tag,attrs={}){
+    const node=document.createElementNS(ns,tag);
+    for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value);
+    return node;
+  }
+  const loads={
+    2:['Living-room downlights','Downlights'],3:['Living pelmet LED strip','Pelmet'],4:['TV-wall LED strip','TV-wall strip'],
+    5:['Living-room fan','Living fan'],6:['Dining downlights','Downlights'],7:['Dining pendant','Pendant'],8:['Dining fan','Dining fan'],
+    9:['Stair lights, Levels 1–2','Stairs 1–2'],10:['Under-stair pantry light','Pantry light'],11:['Storeroom light','Store light'],
+    12:['Kitchen downlights','Downlights'],14:['Kitchen island pendant','Island pendant'],15:['Cooking-area LED strip','Cooking LED strip'],
+    16:['Kitchen pantry-wall LED strip','Pantry-wall strip'],17:['Kitchen fan','Fan'],
+    18:['Powder-room downlights','Downlights'],19:['Powder-room LED strip','Powder strip'],20:['Level 1/2 toilet water heater','Toilet heater'],
+    21:['Wet-kitchen downlights','Downlights'],22:['Wet-kitchen wall fan','Wall fan'],23:['Helper-room light','Light'],24:['Helper-room wall fan','Wall fan'],
+    25:['Family-lounge downlights','Downlights'],26:['Family pelmet LED strip','Pelmet'],27:['Family-lounge fan','Fan'],28:['Family feature-wall LED strip','Feature wall'],
+    29:['Balcony lights','Lights'],30:['Balcony fan','Fan'],31:['Level 2 bedroom downlights','Downlights'],32:['Level 2 bedroom fan','Fan'],
+    33:['Study downlights','Downlights'],34:['Study fan','Fan'],35:['Bath 1 light and exhaust','Light + exhaust'],36:['Stair lights, Levels 2–3','Stairs 2–3'],
+    37:['Master pendant','Pendant'],38:['Master-bedroom downlights','Downlights'],39:['Bedside light 1','Bedside 1'],40:['Bedside light 2','Bedside 2'],
+    41:['Master headboard LED strip','Headboard'],42:['Master-bedroom fan','Fan'],43:['Master-bathroom downlights','Downlights'],
+    44:['Master-bathroom LED strip','Bath strip'],45:['Master-bathroom fan','Fan'],46:['Level 3 toilet water heater','Toilet heater'],
+    47:['Wardrobe pendant','Pendant'],48:['Master-side wardrobe LED strip','Master-side strip'],50:['Wardrobe downlights','Downlights'],51:['Wardrobe fan','Fan'],
+    52:['Level 3 bedroom downlights','Downlights'],53:['Level 3 bedroom fan','Fan'],54:['Bath 2 downlights and exhaust','Light + exhaust'],
+    pt:['Porch track lights','Track lights'],pw:['Front-door wall lights','Wall lights'],pg:['Garden spike lights','Garden spikes'],sl:['Landing-side wardrobe LED strip','Landing strip']
+  };
+  const types={P:'NSPanel',D:'H2 rotary dimmer',S:'H1 single',B:'H1 double',T:'H1 triple',Q:'Car porch · H1 triple',
+    TL:'Living room · H1 triple',TD:'Dining room · H1 triple',TK:'Kitchen · H1 triple',X:'H1 double · hardware hold',
+    H:'Heater main · provisional',HR:'Aqara 20A WS-K01D · validation hold'};
+  const names={pt:'-porch-track',pw:'-porch-wall',pg:'-porch-garden',sl:'-landing-strip'};
+  const groups={Q:'Car porch',TL:'Living room',TD:'Dining room',TK:'Kitchen'};
+  const appliances={hob:'Hob',hood:'Hood',dishwasher:'Dishwasher'};
+  const singleText={2:'Living downlights',3:'Living pelmet',6:'Dining downlights',7:'Dining pendant',12:'Kitchen downlights'};
+  const active=new Set(), lights=new Set(), fans=new Set(), controls=new Map(), markers=new Map();
+  const linkedPanels=[...app.querySelectorAll('.linked-body')];
+  let lastCircuit=null,lastJump=null;
+  function add(map,c,item){
+    if(!map.has(c))map.set(c,[]);
+    map.get(c).push(item);
+  }
+  app.querySelectorAll('.map [data-load],.map [data-fan]').forEach(node=>{
+    const f=node.getAttribute('data-fan'), c=f||node.getAttribute('data-load');
+    (f?fans:lights).add(c);add(markers,c,node);
+  });
+  const fanOnly=c=>fans.has(c)&&!lights.has(c);
+  function link(entry,withRole=false){
+    const a=el('a','',entry.location);a.href='#'+entry.button.id;
+    a.append(el('small','',entry.station.toUpperCase()+' · '+entry.place+(withRole?' · '+(entry.remote?'Programmed remote':'Wired main'):'')));
+    return a;
+  }
+  function linked(c){
+    const items=controls.get(c);
+    if(!items)return;
+    lastCircuit=c;
+    const on=active.has(c);
+    for(const panel of linkedPanels){
+      const title=el('p'), list=el('div','links');
+      title.append(el('strong','',loads[c][0]+' '),el('span','state'+(on?(fanOnly(c)?' fan-on':' on'):''),on?'On':'Off'));
+      if(c==='20'||c==='46')title.append(document.createTextNode(' · preview only'));
+      [...items].sort((a,b)=>Number(a.remote)-Number(b.remote)).forEach(item=>list.append(link(item,true)));
+      panel.replaceChildren(title,list);
+    }
+  }
+  function paint(c){
+    const on=active.has(c);
+    (markers.get(c)||[]).forEach(node=>node.toggleAttribute('data-on',on));
+    (controls.get(c)||[]).forEach(({button,label})=>{
+      button.toggleAttribute('data-on',on);button.setAttribute('aria-pressed',String(on));
+      if(label)label.toggleAttribute('data-on',on);
+    });
+  }
+  function report(){
+    let l=0,f=0;
+    active.forEach(c=>{if(lights.has(c))l++;if(fans.has(c))f++});
+    byId('status').textContent=l+' light groups · '+f+' fans on';
+  }
+  function toggle(c){
+    if(active.has(c))active.delete(c);else active.add(c);
+    paint(c);report();linked(c);
+  }
+  function plate(token,station,rowTokens,index){
+    const [type,contents='']=token.split(':'), fig=el('figure','plate'), caption=el('figcaption');
+    if(type==='LR'){
+      caption.append(el('strong','','Laundry rack'),el('small','minor','Control TBC'));
+      fig.append(el('div','face rack','—'),caption);return fig;
+    }
+    if(type==='A'){
+      const artwork=el('div','face appliance');
+      artwork.setAttribute('aria-hidden','true');artwork.append(el('span','key'));
+      caption.append(el('strong','',appliances[contents]),el('small','minor wiring-only','20 A requested · rating and isolation TBC'));
+      fig.append(artwork,caption);return fig;
+    }
+    const panel=type==='P', entrance=panel&&station.id==='l1a', items=contents.split(',');
+    const numbered=!panel&&items.length>1;
+    const positions=items.length===3?['left','centre','right']:items.length===2?['left','right']:['single rocker'];
+    const location=station.querySelector('h3').textContent;
+    const face=el('div','face'+(panel?' panel':type==='D'?' dial':''));
+    const surface=panel?el('div','screen'+(entrance?' entry':'')):face;
+    const repeated=rowTokens.filter(t=>t.split(':')[0]===type).length>1;
+    const rank=rowTokens.slice(0,index).filter(t=>t.split(':')[0]===type).length;
+    const model=type==='T'&&station.id==='l1i'?'With-neutral H1 triple':types[type];
+    const plateName=(repeated&&type!=='D'?(rank?'Second · ':'First · '):'')+model;
+    const functions=el('ul','functions'), details=el('div','assignments wiring-only');
+    details.append(el('strong','',model));
+    if(type==='Q')fig.id='porch-triple';
+    if(groups[type])caption.append(el('strong','plate-group',groups[type]));
+    if(panel)caption.append(el('span','panel-caption',entrance?'Weather · Master · Front gate':'Bedside lamps · Headboard · Downlights · Pendant · Fan'));
+    else caption.append(functions);
+    if(type==='HR')caption.append(el('small','minor wiring-only','Command only; no heater load.'));
+    for(const [i,value] of items.entries()){
+      const remote=value.startsWith('~'), c=value.replace(/^~/,'');
+      if(c==='weather'||c==='master'){
+        const tile=el('span','key '+(c==='weather'?'weather':'placeholder'),c==='weather'?'Weather':'Master');
+        tile.title=c==='weather'?'Weather placeholder; no live feed':'No action assigned';
+        surface.append(tile);continue;
+      }
+      if(c==='1'){
+        const gate=el('a','key remote','Front gate'), ref=el('a','','Gate interface'), detail=el('div','assignment');
+        gate.id='r1-l1a';gate.href='#gate-interface';gate.title='View the gate-interface note';
+        ref.href='#gate-interface';detail.append(el('b','','Front gate'),el('em','role remote','Programmed remote'),ref);
+        surface.append(gate);details.append(detail);continue;
+      }
+      const [name,short]=loads[c], localLamp=panel&&!remote;
+      const fan=fanOnly(c), role=remote?'Programmed remote':'Wired main';
+      const place=panel?(localLamp?'NSPanel relay':'NSPanel · '+short):type==='D'?'H2 knob · '+short:
+        ['H','HR'].includes(type)?model:plateName+' · '+positions[i];
+      const button=el('button','key'+(remote?' remote':'')+(fan?' fan-key':''));
+      button.type='button';button.dataset.load=c;
+      button.id=(remote?'r':'m')+(names[c]||c)+(remote?'-'+station.id:'');
+      button.setAttribute('aria-label',name+' · '+location+' · '+place+' · '+role);
+      button.setAttribute('aria-pressed','false');button.title=name+' — '+role;
+      if(panel)button.textContent=localLamp?'Own lamp':short;
+      else if(numbered){
+        const badge=el('span','rocker-number',String(i+1));badge.setAttribute('aria-hidden','true');button.append(badge);
+      }
+      button.addEventListener('click',()=>toggle(c));
+      let label=null;
+      if(!panel){
+        const text=type==='HR'?'Heater remote':!numbered?(singleText[c]||short):groups[type]&&fan?'Fan':short;
+        label=el('li','function'+(fan?' fan-key':''));
+        if(numbered)label.append(el('span','gang-index',String(i+1)));
+        label.append(el('span','',text));functions.append(label);
+      }
+      const detail=el('div','assignment');
+      detail.append(el('b','',name),el('em','role '+(remote?'remote':'main'),role));
+      details.append(detail);surface.append(button);
+      add(controls,c,{button,label,remote,location,station:station.id,place,detail});
+    }
+    if(panel){
+      const physical=el('div','physical');physical.setAttribute('aria-hidden','true');
+      physical.append(el('i'),el('i'));face.append(surface,physical);
+    }
+    caption.append(details);fig.append(face,caption);return fig;
+  }
+  app.querySelectorAll('.spec[data-plates]').forEach(source=>{
+    const station=source.closest('.station'), list=source.dataset.plates.trim().split(/\s+/), row=el('div','row');
+    row.setAttribute('role','group');row.setAttribute('aria-label',source.textContent.trim());
+    list.forEach((token,i)=>row.append(plate(token,station,list,i)));
+    source.replaceWith(row);
+  });
+  controls.forEach(items=>{
+    const main=items.find(item=>!item.remote);
+    if(!main)return;
+    for(const entry of items)for(const target of (entry.remote?[main]:items.filter(item=>item.remote)))entry.detail.append(link(target));
+  });
+  const notices={l1a:['short',' · needs 2'],l1c:['short',' · needs 1'],l1e:['short',' · right needs 1'],l1f:['tbc',' · cutout TBC'],l2i:['tbc',' · cutout TBC']};
+  app.querySelectorAll('.floor').forEach(floor=>{
+    const workspace=floor.querySelector('.workspace'), map=floor.querySelector('.map'), list=floor.querySelector('.location-list');
+    const zoom=floor.querySelector('.zoom-btn'), frame=floor.querySelector('.map-frame'), readout=floor.querySelector('.locate-readout');
+    const locations=new Map();
+    zoom.hidden=false;
+    zoom.addEventListener('click',()=>{
+      const on=frame.classList.toggle('zoom');zoom.textContent=on?'Fit map':'Zoom map';zoom.setAttribute('aria-pressed',String(on));
+    });
+    map.querySelectorAll('.pin').forEach(pin=>{
+      const href=pin.getAttribute('href'), id=href.slice(1), station=byId(id);
+      const [cls,suffix]=notices[id]||['',''], name=station.querySelector('h3').textContent;
+      const shortcut=el('a',cls,pin.querySelector('text').textContent+' · '+name+suffix);
+      shortcut.href=href;shortcut.dataset.station=id;list.append(shortcut);
+      pin.setAttribute('data-station',id);
+      const title=svgEl('title');title.textContent=name+' ('+id.toUpperCase()+')'+suffix;
+      pin.prepend(title);pin.append(svgEl('circle',{class:'locate-ring',r:'34','aria-hidden':'true'}));
+      station.tabIndex=-1;
+      const mini=el('a','mini'), svg=svgEl('svg',{'aria-hidden':'true',viewBox:map.getAttribute('viewBox')});
+      const point=svgEl('g',{transform:pin.getAttribute('transform')});
+      mini.href='#'+floor.id;point.append(svgEl('circle',{r:'39'}));svg.append(map.querySelector('use').cloneNode(),point);
+      mini.append(svg,el('span','','Floor map ↑'));station.querySelector('header').after(mini);
+      if(station.dataset.feed)mini.after(el('p','note wiring-only',station.dataset.feed));
+      locations.set(id,{pin,station,name});
+    });
+    list.hidden=false;floor.querySelector('.linked').hidden=false;readout.hidden=false;
+    let hovered=null,focused=null,shown=null;
+    function pointFor(target){
+      if(!(target instanceof Element)||!workspace.contains(target))return null;
+      return locations.get(target.closest('.station')?.id||target.closest('[data-station]')?.getAttribute('data-station'))||null;
+    }
+    function highlight(){
+      const next=hovered||focused;
+      if(next===shown)return;
+      if(shown){shown.pin.classList.remove('located');shown.station.classList.remove('located')}
+      shown=next;
+      if(shown){shown.pin.classList.add('located');shown.station.classList.add('located')}
+      readout.textContent=shown?shown.name+' · '+shown.station.id.toUpperCase():'';
+    }
+    workspace.addEventListener('pointerover',e=>{if(e.pointerType!=='touch'){hovered=pointFor(e.target);highlight()}});
+    workspace.addEventListener('pointerout',e=>{if(e.pointerType!=='touch'){hovered=pointFor(e.relatedTarget);highlight()}});
+    workspace.addEventListener('focusin',e=>{focused=pointFor(e.target);highlight()});
+    workspace.addEventListener('focusout',e=>{focused=pointFor(e.relatedTarget);highlight()});
+  });
+  function select(station){
+    station.closest('.floor').querySelectorAll('.pin,.location-list a').forEach(a=>{
+      if(a.getAttribute('href')==='#'+station.id)a.setAttribute('aria-current','location');
+      else a.removeAttribute('aria-current');
+    });
+  }
+  function jump(target){
+    if(!target)return;
+    const disclosure=target.closest('details');
+    if(disclosure)disclosure.open=true;
+    const station=target.closest('.station');
+    if(station)select(station);
+    if(lastJump)lastJump.classList.remove('jumped');
+    lastJump=target.matches('.key,.station')?target:station;
+    if(lastJump){lastJump.classList.add('jumped');lastJump.focus({preventScroll:true})}
+    if(target.matches('.key[data-load]'))linked(target.dataset.load);
+    if(station&&matchMedia('(max-width:900px)').matches){
+      const mapHeight=station.closest('.floor').querySelector('.map-card').getBoundingClientRect().height;
+      window.scrollBy(0,target.getBoundingClientRect().top-Math.min(mapHeight+8,innerHeight*.55));
+    }else target.scrollIntoView({block:'start'});
+  }
+  ['l1a','l2b','l3b'].forEach(id=>select(byId(id)));
+  app.addEventListener('click',e=>{
+    if(e.defaultPrevented||e.button>0||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
+    const a=e.target.closest?.('a[href^="#"]');
+    if(!a)return;
+    const hash=a.getAttribute('href'), target=byId(hash.slice(1));
+    if(!target)return;
+    e.preventDefault();
+    try{if(location.hash!==hash)history.pushState(null,'',hash)}catch{}
+    jump(target);
+  });
+  const fromHash=()=>jump(byId(location.hash.slice(1))||byId('top'));
+  window.addEventListener('hashchange',fromHash);
+  if(location.hash)requestAnimationFrame(fromHash);
+  byId('wiring').addEventListener('change',e=>app.classList.toggle('show-wiring',e.target.checked));
+  byId('reset').addEventListener('click',()=>{
+    const changed=[...active];active.clear();changed.forEach(paint);report();
+    if(lastCircuit)linked(lastCircuit);
+  });
+  byId('print').addEventListener('click',()=>window.print());
+  report();byId('interactive-tools').hidden=false;
+  if(typeof ResizeObserver!=='undefined'){
+    const bar=app.querySelector('.bar');
+    new ResizeObserver(()=>app.style.setProperty('--dock',Math.ceil(bar.getBoundingClientRect().height)+'px')).observe(bar);
+  }
+})();
+</script>
+</body>
+</html>
